@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathAI - ติวเตอร์คณิตอัจฉริยะ (สื่อการสอนคณิตศาสตร์)</title>
+
+    <!-- Google Fonts: Prompt & Sarabun (Strict HTTPS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN (Strict HTTPS) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        body: ['Sarabun', 'Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for Math Rendering (Strict HTTPS) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Marked.js for Markdown Rendering (Strict HTTPS) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Font Awesome for Icons (Strict HTTPS) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Markdown & KaTeX Styling */
+        .prose-math {
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+            line-height: 1.75;
+            font-size: 1rem;
+        }
+        .prose-math p {
+            margin-bottom: 0.75rem;
+        }
+        .prose-math p:last-child {
+            margin-bottom: 0;
+        }
+        .prose-math ul, .prose-math ol {
+            margin-left: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+        .prose-math ul {
+            list-style-type: disc;
+        }
+        .prose-math ol {
+            list-style-type: decimal;
+        }
+        .prose-math strong {
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .prose-math h1, .prose-math h2, .prose-math h3 {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+        .prose-math code {
+            background-color: #f1f5f9;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            font-size: 0.9em;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5rem 0;
+            margin: 0.5rem 0;
+        }
+        /* Typing indicator animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== API KEY SETTINGS MODAL ==================== -->
+    <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-fade-in">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center">
+                        <i class="fa-solid fa-key text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold leading-tight">ตั้งค่า Gemini API Key</h3>
+                        <p class="text-[11px] text-slate-300">สำหรับใช้งานบน GitHub Pages หรือโฮสต์ภายนอก</p>
+                    </div>
+                </div>
+                <button onclick="closeApiModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- API Key Input -->
+                <div>
+                    <label for="api-key-input" class="block text-sm font-semibold text-slate-700 mb-1.5">Gemini API Key ของคุณ</label>
+                    <div class="relative flex items-center">
+                        <input type="password" id="api-key-input" placeholder="วาง API Key ที่นี่ (เช่น AIzaSy...)" class="w-full rounded-xl border border-slate-300 pl-4 pr-11 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono">
+                        <button type="button" onclick="toggleApiKeyVisibility()" id="toggle-key-btn" class="absolute right-3 text-slate-400 hover:text-slate-600 p-1" title="แสดง/ซ่อน Key">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    <p class="mt-1.5 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved shrink-0"></i>
+                        <span>Key จะถูกเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น (localStorage) ไม่ถูกอัปโหลดขึ้น GitHub</span>
+                    </p>
+                </div>
+
+                <!-- Model Selector -->
+                <div>
+                    <label for="model-select" class="block text-sm font-semibold text-slate-700 mb-1.5">เลือกโมเดล Gemini</label>
+                    <select id="model-select" onchange="handleModelSelectChange()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (แนะนำ - เร็วและฟรี)</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro (ฉลาดสูง เหมาะกับโจทย์ยาก)</option>
+                        <option value="custom">กำหนดชื่อโมเดลเอง...</option>
+                    </select>
+                    <input type="text" id="custom-model-input" placeholder="ระบุชื่อโมเดล เช่น gemini-2.0-flash" class="hidden mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono">
+                </div>
+
+                <!-- Test Connection Result Box -->
+                <div id="test-result-box" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="saveApiKeySettings()" class="flex-1 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า
+                    </button>
+                    <button type="button" onclick="testApiConnection()" id="test-conn-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-plug-circle-check"></i> ทดสอบการเชื่อมต่อ
+                    </button>
+                    <button type="button" onclick="clearApiKeySettings()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-semibold transition-all flex items-center gap-1.5" title="ลบ Key">
+                        <i class="fa-solid fa-trash-can"></i> ลบ Key
+                    </button>
+                </div>
+
+                <!-- 3-Step Guide to Get Free API Key -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <h4 class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-indigo-500"></i> วิธีรับ Gemini API Key ฟรี (3 ขั้นตอนง่ายๆ)
+                    </h4>
+                    <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside leading-relaxed">
+                        <li>ไปที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold underline hover:text-indigo-800">Google AI Studio (aistudio.google.com/apikey)</a> แล้วล็อกอินด้วยบัญชี Google</li>
+                        <li>กดปุ่ม <strong>"Create API key"</strong> แล้วคัดลอกรหัส Key ที่ได้</li>
+                        <li>นำมาวางในช่องด้านบนแล้วกด <strong>"บันทึกการตั้งค่า"</strong> ก็ใช้งานได้ทันที!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SHARE & PUBLISH MODAL ==================== -->
+    <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center">
+                        <i class="fa-solid fa-share-nodes text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold leading-tight">แชร์เว็บ & วิธีนำขึ้นออนไลน์</h3>
+                        <p class="text-[11px] text-slate-300">บันทึกเป็น index.html แล้วแชร์ให้นักเรียนใช้งานได้ทันที</p>
+                    </div>
+                </div>
+                <button onclick="closeShareModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Current URL Copy Box -->
+                <div>
+                    <label for="share-url-input" class="block text-sm font-semibold text-slate-700 mb-1.5">ลิงก์ของหน้าเว็บปัจจุบัน</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="share-url-input" readonly class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 font-mono focus:outline-none">
+                        <button type="button" onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-copy"></i> คัดลอกลิงก์
+                        </button>
+                    </div>
+                    <p id="share-url-hint" class="mt-1.5 text-[11px] text-slate-500"></p>
+                </div>
+
+                <!-- Option 1: Netlify Drop -->
+                <div class="bg-emerald-50/70 rounded-xl p-4 border border-emerald-200">
+                    <h4 class="text-xs font-bold text-emerald-900 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rocket text-emerald-600"></i> วิธีที่ 1: Netlify Drop (เร็วที่สุด ไม่ต้องสมัคร GitHub)
+                    </h4>
+                    <ol class="text-xs text-emerald-900/80 space-y-1.5 list-decimal list-inside leading-relaxed">
+                        <li>บันทึกโค้ดไฟล์นี้ลงคอมพิวเตอร์โดยตั้งชื่อว่า <strong><code>index.html</code></strong> แล้วใส่ไว้ในโฟลเดอร์ใหม่ 1 โฟลเดอร์</li>
+                        <li>เปิดเว็บ <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline">app.netlify.com/drop</a></li>
+                        <li>ลากโฟลเดอร์ที่มีไฟล์ <code>index.html</code> ไปวางกลางหน้าจอ จะได้ลิงก์แชร์ทันที!</li>
+                    </ol>
+                </div>
+
+                <!-- Option 2: GitHub Pages -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <h4 class="text-xs font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+                        <i class="fa-brands fa-github text-slate-800"></i> วิธีที่ 2: GitHub Pages (ฟรีถาวร)
+                    </h4>
+                    <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside leading-relaxed">
+                        <li>สร้าง Repository ใหม่บน GitHub แล้วอัปโหลดไฟล์นี้โดยตั้งชื่อว่า <strong><code>index.html</code></strong> (สำคัญมาก ต้องชื่อนี้)</li>
+                        <li>ไปที่แท็บ <strong>Settings</strong> → เมนู <strong>Pages</strong> → เลือก Branch เป็น <strong><code>main</code></strong> แล้วกด <strong>Save</strong></li>
+                        <li>รอประมาณ 1-2 นาที จะได้ลิงก์ <code>https://ชื่อผู้ใช้.github.io/ชื่อโปรเจกต์/</code> พร้อมแชร์ได้เลย</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+                <!-- Brand Logo & API Settings (Mobile) -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div id="brand-icon" class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md transition-colors duration-300">
+                            <i class="fa-solid fa-square-root-variable text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-bold text-slate-900 leading-tight">MathAI <span id="brand-accent-text" class="text-emerald-600 transition-colors">ติวเตอร์</span></h1>
+                            <p class="text-[11px] text-slate-500">สื่อการสอนคณิตศาสตร์อัจฉริยะ</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Right Controls -->
+                    <div class="flex lg:hidden items-center gap-1.5">
+                        <button onclick="openShareModal()" title="แชร์เว็บ" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1 transition-all">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </button>
+                        <button onclick="openApiModal()" title="ตั้งค่า API Key" class="api-status-btn px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-gear"></i>
+                            <span class="api-badge-dot w-2 h-2 rounded-full bg-amber-400"></span>
+                        </button>
+                        <div class="flex bg-slate-100 p-1 rounded-xl">
+                            <button onclick="switchMainTab('tutor')" id="mob-tab-tutor" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all bg-white text-slate-900 shadow-sm">
+                                <i class="fa-solid fa-robot"></i>
+                            </button>
+                            <button onclick="switchMainTab('quiz')" id="mob-tab-quiz" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600">
+                                <i class="fa-solid fa-puzzle-piece"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grade Level Selector -->
+                <div class="flex items-center justify-center bg-slate-100 p-1 rounded-2xl overflow-x-auto">
+                    <button onclick="selectGrade('primary')" id="grade-btn-primary" class="grade-btn flex-1 lg:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-seedling"></i> ประถมศึกษา
+                    </button>
+                    <button onclick="selectGrade('junior')" id="grade-btn-junior" class="grade-btn flex-1 lg:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-compass-drafting"></i> มัธยมต้น
+                    </button>
+                    <button onclick="selectGrade('senior')" id="grade-btn-senior" class="grade-btn flex-1 lg:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-infinity"></i> มัธยมปลาย
+                    </button>
+                </div>
+
+                <!-- Desktop Mode Switcher, Share & API Key Button -->
+                <div class="hidden lg:flex items-center gap-2">
+                    <div class="flex bg-slate-100 p-1 rounded-2xl">
+                        <button onclick="switchMainTab('tutor')" id="desk-tab-tutor" class="px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-white text-slate-900 shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-comments"></i> ติวเตอร์ AI
+                        </button>
+                        <button onclick="switchMainTab('quiz')" id="desk-tab-quiz" class="px-3.5 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-puzzle-piece"></i> โหมดฝึกโจทย์
+                        </button>
+                    </div>
+
+                    <!-- Share Web Button -->
+                    <button onclick="openShareModal()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs">
+                        <span>🔗 แชร์เว็บ</span>
+                    </button>
+
+                    <!-- Prominent API Key Button -->
+                    <button onclick="openApiModal()" class="api-status-btn px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-2 transition-all shadow-xs">
+                        <span>⚙️ ตั้งค่า API Key</span>
+                        <span id="api-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">ยังไม่ใส่ Key</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Sidebar: Math Topics by Grade Level -->
+            <aside class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 lg:sticky lg:top-24">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i id="sidebar-icon" class="fa-solid fa-layer-group text-emerald-500"></i>
+                        <span>หมวดหมู่หัวข้อ</span>
+                    </h2>
+                    <span id="sidebar-grade-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">มัธยมต้น</span>
+                </div>
+                <div id="topics-list" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </aside>
+
+            <!-- Right Main Workspace -->
+            <section class="lg:col-span-9 flex flex-col gap-5">
+
+                <!-- ==================== TAB 1: AI TUTOR & FORMULA SUMMARY ==================== -->
+                <div id="view-tutor" class="flex flex-col gap-5">
+
+                    <!-- Topic Summary & Key Formulas Card -->
+                    <div id="topic-summary-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all">
+                        <div id="summary-header-bar" class="px-5 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 text-xs text-white/85 mb-1">
+                                    <span id="summary-grade-label">มัธยมต้น</span>
+                                    <span>•</span>
+                                    <span>สรุปเนื้อหาและสูตรสำคัญ</span>
+                                </div>
+                                <h2 id="summary-topic-title" class="text-lg sm:text-xl font-bold">สมการเชิงเส้นตัวแปรเดียว</h2>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="askAIExplainTopic()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 border border-white/25">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> ให้ AI อธิบายละเอียด
+                                </button>
+                                <button onclick="startQuizFromTopic()" class="px-3.5 py-2 rounded-xl bg-white text-slate-800 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-bolt text-amber-500"></i> สร้างโจทย์ฝึกหัด
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-5">
+                            <p id="summary-topic-desc" class="text-sm text-slate-600 mb-4 leading-relaxed"></p>
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-book-open text-slate-400"></i> สูตรและหลักการสำคัญ
+                                </h3>
+                                <div id="summary-formulas" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                    <!-- Populated dynamically with KaTeX -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Chat Tutor Container -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden" style="min-height: 540px;">
+                        <!-- Chat Header & Teaching Mode Selector -->
+                        <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div id="chat-bot-avatar" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-robot"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-800">ถาม-ตอบโจทย์คณิตกับ AI ติวเตอร์</h3>
+                                    <p class="text-[11px] text-slate-500">พิมพ์โจทย์ ใส่สมการ หรืออัปโหลดรูปภาพโจทย์ได้เลย</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="teaching-mode" class="text-xs sm:text-sm bg-white border border-slate-300 text-slate-700 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                                    <option value="step-by-step">📝 เฉลยละเอียดทีละขั้นตอน</option>
+                                    <option value="easy">💡 อธิบายเข้าใจง่าย</option>
+                                    <option value="hint">🔍 โหมดใบ้ทีละนิด</option>
+                                </select>
+                                <button onclick="clearChat()" title="ล้างบทสนทนา" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors border border-transparent hover:border-rose-200 text-xs sm:text-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">ล้างแชท</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages History -->
+                        <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4 max-h-[520px] bg-slate-50/30">
+                            <!-- Messages rendered here -->
+                        </div>
+
+                        <!-- Sample Problems Quick Bar -->
+                        <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-100">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                                <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>ลองถาม:</span>
+                                <div id="sample-problems" class="flex items-center gap-2">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input Area -->
+                        <div class="p-4 bg-white border-t border-slate-200">
+                            <!-- Quick Math Symbols Toolbar -->
+                            <div class="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-2 border-b border-slate-100">
+                                <span class="text-[11px] text-slate-400 mr-1 whitespace-nowrap">สัญลักษณ์:</span>
+                                <button type="button" onclick="insertSymbol('√()')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">√</button>
+                                <button type="button" onclick="insertSymbol('²')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">²</button>
+                                <button type="button" onclick="insertSymbol('³')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">³</button>
+                                <button type="button" onclick="insertSymbol('π')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">π</button>
+                                <button type="button" onclick="insertSymbol('÷')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">÷</button>
+                                <button type="button" onclick="insertSymbol('×')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">×</button>
+                                <button type="button" onclick="insertSymbol('≤')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">≤</button>
+                                <button type="button" onclick="insertSymbol('≥')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">≥</button>
+                                <button type="button" onclick="insertSymbol('≠')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">≠</button>
+                                <button type="button" onclick="insertSymbol('∫')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">∫</button>
+                                <button type="button" onclick="insertSymbol('∑')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">∑</button>
+                                <button type="button" onclick="insertSymbol('∞')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">∞</button>
+                                <button type="button" onclick="insertSymbol('θ')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">θ</button>
+                                <button type="button" onclick="insertSymbol('°')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">°</button>
+                                <button type="button" onclick="insertSymbol('(a)/(b)')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap">เศษส่วน a/b</button>
+                            </div>
+
+                            <!-- Uploaded Image Preview -->
+                            <div id="image-preview-container" class="hidden mb-3 relative inline-block">
+                                <img id="image-preview" src="" alt="รูปโจทย์ที่อัปโหลด" class="h-24 rounded-xl border border-slate-200 object-cover shadow-sm">
+                                <button type="button" onclick="removeUploadedImage()" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white text-xs flex items-center justify-center shadow hover:bg-rose-600">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+
+                            <!-- Input Form -->
+                            <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-end gap-2">
+                                <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                                <button type="button" onclick="document.getElementById('image-upload').click()" title="อัปโหลดรูปภาพโจทย์" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors shrink-0">
+                                    <i class="fa-solid fa-image text-lg"></i>
+                                </button>
+
+                                <textarea id="chat-input" rows="2" placeholder="พิมพ์โจทย์คณิตศาสตร์ หรือคำถามที่สงสัย... (กด Enter เพื่อส่ง)" class="flex-1 resize-none rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 leading-relaxed"></textarea>
+
+                                <button type="submit" id="send-btn" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm transition-all flex items-center gap-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span>ส่ง</span>
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 2: AI PRACTICE QUIZ ==================== -->
+                <div id="view-quiz" class="hidden flex-col gap-5">
+                    <!-- Quiz Controls & Scoreboard -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span id="quiz-grade-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">มัธยมต้น</span>
+                                    <span class="text-xs text-slate-400">•</span>
+                                    <span id="quiz-topic-badge" class="text-xs font-medium text-slate-600">สมการเชิงเส้นตัวแปรเดียว</span>
+                                </div>
+                                <h2 class="text-xl font-bold text-slate-900">โหมดฝึกทำโจทย์อัจฉริยะ (AI Quiz)</h2>
+                            </div>
+
+                            <!-- Session Stats -->
+                            <div class="flex items-center gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/80">
+                                <div class="text-center px-2">
+                                    <div id="stat-total" class="text-lg font-bold text-slate-800">0</div>
+                                    <div class="text-[11px] text-slate-500">ทำไปแล้ว</div>
+                                </div>
+                                <div class="w-px h-8 bg-slate-200"></div>
+                                <div class="text-center px-2">
+                                    <div id="stat-correct" class="text-lg font-bold text-emerald-600">0</div>
+                                    <div class="text-[11px] text-slate-500">ตอบถูก</div>
+                                </div>
+                                <div class="w-px h-8 bg-slate-200"></div>
+                                <div class="text-center px-2">
+                                    <div id="stat-accuracy" class="text-lg font-bold text-indigo-600">0%</div>
+                                    <div class="text-[11px] text-slate-500">ความแม่นยำ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Difficulty & Generate Button -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-medium text-slate-600">ระดับความยาก:</span>
+                                <div class="flex bg-slate-100 p-1 rounded-xl">
+                                    <button onclick="setDifficulty('ง่าย')" id="diff-ง่าย" class="diff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-emerald-700 shadow-sm">ง่าย</button>
+                                    <button onclick="setDifficulty('ปานกลาง')" id="diff-ปานกลาง" class="diff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600">ปานกลาง</button>
+                                    <button onclick="setDifficulty('ยาก')" id="diff-ยาก" class="diff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600">ยาก</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="loadOfflineQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-book-bookmark text-indigo-500"></i> โจทย์คลังออฟไลน์
+                                </button>
+                                <button onclick="generateAIQuiz()" id="generate-quiz-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> สร้างโจทย์ใหม่ด้วย AI
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Interactive Area -->
+                    <div id="quiz-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 min-h-[360px] flex flex-col justify-center">
+                        <!-- Initial Empty State -->
+                        <div id="quiz-empty-state" class="text-center py-8">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-4 text-3xl">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-2">พร้อมฝึกทำโจทย์หรือยัง?</h3>
+                            <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">ฝึกทำโจทย์จากคลังออฟไลน์ได้ทันทีโดยไม่ต้องใส่ API Key หรือให้ AI สร้างโจทย์ใหม่ตามหัวข้อและระดับความยากที่เลือก</p>
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                <button onclick="loadOfflineQuiz()" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition-all inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i> ลองทำโจทย์ออฟไลน์ทันที
+                                </button>
+                                <button onclick="generateAIQuiz()" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> สร้างโจทย์ใหม่ด้วย AI
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- API Key Error State inside Quiz -->
+                        <div id="quiz-error-state" class="hidden text-center py-8">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-800 mb-1.5">ต้องตั้งค่า Gemini API Key เพื่อสร้างโจทย์ใหม่ด้วย AI</h3>
+                            <p id="quiz-error-msg" class="text-sm text-slate-600 max-w-md mx-auto mb-5">กรุณาใส่ Gemini API Key ฟรีของคุณ หรือเลือกฝึกทำโจทย์จากคลังออฟไลน์ได้เลยทันที</p>
+                            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                                <button onclick="openApiModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-gear"></i> ตั้งค่า API Key ตอนนี้
+                                </button>
+                                <button onclick="loadOfflineQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-book-bookmark"></i> ทำโจทย์ออฟไลน์แทน
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="quiz-loading-state" class="hidden text-center py-12">
+                            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 mb-4 animate-spin">
+                                <i class="fa-solid fa-circle-notch text-2xl"></i>
+                            </div>
+                            <h3 class="text-base font-semibold text-slate-800">AI กำลังออกแบบโจทย์คณิตศาสตร์ให้คุณ...</h3>
+                            <p class="text-xs text-slate-500 mt-1">กำลังปรับระดับความยากและเตรียมเฉลยละเอียด</p>
+                        </div>
+
+                        <!-- Active Question State -->
+                        <div id="quiz-active-state" class="hidden flex-col gap-5">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span id="quiz-q-tag" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">ระดับ: ปานกลาง</span>
+                                    <span id="quiz-source-tag" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">คลังออฟไลน์</span>
+                                </div>
+                                <span class="text-xs text-slate-400">เลือกคำตอบที่ถูกต้องที่สุด</span>
+                            </div>
+
+                            <!-- Question Text -->
+                            <div id="quiz-question-text" class="prose-math text-lg font-medium text-slate-900 bg-slate-50 p-5 rounded-xl border border-slate-200/80"></div>
+
+                            <!-- 4 Options Grid -->
+                            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <!-- Options injected here -->
+                            </div>
+
+                            <!-- Feedback & Explanation Box -->
+                            <div id="quiz-feedback" class="hidden rounded-xl p-5 border mt-2">
+                                <div id="quiz-feedback-header" class="flex items-center gap-2 font-bold text-base mb-2"></div>
+                                <div id="quiz-explanation" class="prose-math text-sm text-slate-700"></div>
+                                <div class="mt-4 flex flex-wrap justify-end gap-2">
+                                    <button onclick="loadOfflineQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition-all flex items-center gap-1.5">
+                                        <span>ข้อถัดไป (ออฟไลน์)</span>
+                                    </button>
+                                    <button onclick="generateAIQuiz()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2">
+                                        <span>สร้างข้อถัดไป (AI)</span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            MathAI ติวเตอร์คณิตอัจฉริยะ • พร้อมแชร์บน GitHub Pages / Netlify / Vercel • แสดงผลสมการด้วย KaTeX และขับเคลื่อนด้วย Gemini API
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // =========================================================================
+        // 1. CURRICULUM DATA (ประถมศึกษา / มัธยมต้น / มัธยมปลาย)
+        // =========================================================================
+        const CURRICULUM = {
+            primary: {
+                id: 'primary',
+                name: 'ประถมศึกษา (ป.1 - ป.6)',
+                shortName: 'ประถมศึกษา',
+                theme: {
+                    badgeBg: 'bg-amber-100',
+                    badgeText: 'text-amber-800',
+                    headerGrad: 'from-amber-500 to-orange-500',
+                    brandBg: 'bg-amber-500',
+                    brandText: 'text-amber-600',
+                    btnBg: 'bg-amber-500 hover:bg-amber-600',
+                    activeTab: 'bg-amber-500 text-white shadow-sm',
+                    topicActive: 'bg-amber-50 text-amber-900 border-amber-300 font-semibold',
+                    iconText: 'text-amber-500',
+                    botAvatar: 'bg-amber-100 text-amber-600'
+                },
+                topics: [
+                    {
+                        id: 'p-numbers',
+                        title: 'การบวก ลบ คูณ หาร',
+                        icon: 'fa-calculator',
+                        desc: 'พื้นฐานการคำนวณ การบวก ลบ คูณ หารจำนวนนับ ลำดับการดำเนินการทางคณิตศาสตร์ รวมถึง ห.ร.ม. และ ค.ร.น.',
+                        formulas: [
+                            { label: 'ลำดับการคำนวณ', math: '$$\\text{วงเล็บ} \\rightarrow \\times, \\div \\rightarrow +, -$$' },
+                            { label: 'ความสัมพันธ์ ห.ร.ม. และ ค.ร.น.', math: '$$\\text{ห.ร.ม.} \\times \\text{ค.ร.น.} = a \\times b$$' }
+                        ],
+                        samples: [
+                            'หาค่าของ (24 + 16) × 3 − 15 ÷ 5',
+                            'หา ห.ร.ม. และ ค.ร.น. ของ 18 และ 24',
+                            'มีลูกอม 120 เม็ด แบ่งให้เด็ก 8 คน คนละเท่าๆ กัน จะได้คนละกี่เม็ด?'
+                        ]
+                    },
+                    {
+                        id: 'p-fractions',
+                        title: 'เศษส่วนและทศนิยม',
+                        icon: 'fa-chart-pie',
+                        desc: 'การเปรียบเทียบ การบวก ลบ คูณ หารเศษส่วน จำนวนคละ และการแปลงความสัมพันธ์ระหว่างเศษส่วนกับทศนิยม',
+                        formulas: [
+                            { label: 'การบวกเศษส่วน', math: '$$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$$' },
+                            { label: 'การหารเศษส่วน', math: '$$\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\times \\frac{d}{c}$$' }
+                        ],
+                        samples: [
+                            'คำนวณ 2/3 + 3/4 เท่ากับเท่าไร?',
+                            'เปลี่ยน 3/8 ให้เป็นทศนิยม',
+                            'ซื้อส้ม 2.5 กิโลกรัม ราคากิโลกรัมละ 45.50 บาท ต้องจ่ายเงินกี่บาท?'
+                        ]
+                    },
+                    {
+                        id: 'p-percent',
+                        title: 'ร้อยละและเปอร์เซ็นต์',
+                        icon: 'fa-percent',
+                        desc: 'การคิดร้อยละ เปอร์เซ็นต์ กำไร ขาดทุน และการลดราคาสินค้าในชีวิตประจำวัน',
+                        formulas: [
+                            { label: 'สูตรร้อยละ', math: '$$\\text{ร้อยละ } x \\text{ ของ } y = \\frac{x}{100} \\times y$$' },
+                            { label: 'กำไรเป็นร้อยละ', math: '$$\\text{กำไร (\\%)} = \\frac{\\text{กำไร}}{\\text{ทุน}} \\times 100$$' }
+                        ],
+                        samples: [
+                            'เสื้อราคา 450 บาท ลดราคา 20% เหลือราคากี่บาท?',
+                            'ซื้อกระเป๋าราคา 800 บาท ขายไป 1,000 บาท ได้กำไรกี่เปอร์เซ็นต์?'
+                        ]
+                    },
+                    {
+                        id: 'p-geometry',
+                        title: 'รูปเรขาคณิตและพื้นที่',
+                        icon: 'fa-shapes',
+                        desc: 'การหาความยาวรอบรูปและพื้นที่ของรูปสี่เหลี่ยม สามเหลี่ยม วงกลม รวมถึงปริมาตรทรงสี่เหลี่ยมมุมฉาก',
+                        formulas: [
+                            { label: 'พื้นที่สามเหลี่ยม', math: '$$\\text{พื้นที่} = \\frac{1}{2} \\times \\text{ฐาน} \\times \\text{สูง}$$' },
+                            { label: 'พื้นที่วงกลม', math: '$$\\text{พื้นที่} = \\pi r^2 \\quad (\\pi \\approx 3.14)$$' }
+                        ],
+                        samples: [
+                            'รูปสามเหลี่ยมมีฐานยาว 12 ซม. สูง 8 ซม. มีพื้นที่กี่ตารางเซนติเมตร?',
+                            'วงกลมรัศมี 7 ซม. มีความยาวรอบรูปและพื้นที่เท่าไร?'
+                        ]
+                    },
+                    {
+                        id: 'p-measurement',
+                        title: 'เวลาและมาตราชั่งตวงวัด',
+                        icon: 'fa-clock',
+                        desc: 'การบอกเวลา การคำนวณระยะเวลา การเปลี่ยนหน่วยความยาว น้ำหนัก และปริมาตร (เมตร กิโลกรัม ลิตร)',
+                        formulas: [
+                            { label: 'หน่วยเวลา', math: '$$1 \\text{ ชั่วโมง} = 60 \\text{ นาที}, \\quad 1 \\text{ นาที} = 60 \\text{ วินาที}$$' },
+                            { label: 'หน่วยความยาวและน้ำหนัก', math: '$$1 \\text{ กม.} = 1,000 \\text{ ม.}, \\quad 1 \\text{ กก.} = 1,000 \\text{ กรัม}$$' }
+                        ],
+                        samples: [
+                            'เริ่มอ่านหนังสือเวลา 14:25 น. อ่านนาน 1 ชั่วโมง 50 นาที จะเสร็จกี่โมง?',
+                            'เชือกยาว 3.5 เมตร ตัดแบ่งเป็นเส้นละ 50 เซนติเมตร จะได้กี่เส้น?'
+                        ]
+                    }
+                ]
+            },
+            junior: {
+                id: 'junior',
+                name: 'มัธยมต้น (ม.1 - ม.3)',
+                shortName: 'มัธยมต้น',
+                theme: {
+                    badgeBg: 'bg-emerald-100',
+                    badgeText: 'text-emerald-800',
+                    headerGrad: 'from-emerald-600 to-teal-600',
+                    brandBg: 'bg-emerald-600',
+                    brandText: 'text-emerald-600',
+                    btnBg: 'bg-emerald-600 hover:bg-emerald-700',
+                    activeTab: 'bg-emerald-600 text-white shadow-sm',
+                    topicActive: 'bg-emerald-50 text-emerald-900 border-emerald-300 font-semibold',
+                    iconText: 'text-emerald-500',
+                    botAvatar: 'bg-emerald-100 text-emerald-600'
+                },
+                topics: [
+                    {
+                        id: 'j-equations',
+                        title: 'สมการเชิงเส้นตัวแปรเดียว',
+                        icon: 'fa-equals',
+                        desc: 'การแก้สมการเชิงเส้นตัวแปรเดียว การตรวจสอบคำตอบ และการประยุกต์แก้โจทย์ปัญหาในชีวิตจริง',
+                        formulas: [
+                            { label: 'รูปทั่วไปของสมการเชิงเส้น', math: '$$ax + b = 0 \\implies x = -\\frac{b}{a} \\ (a \\neq 0)$$' },
+                            { label: 'สมบัติการเท่ากัน', math: '$$\\text{ถ้า } a = b \\text{ แล้ว } a + c = b + c \\text{ และ } ac = bc$$' }
+                        ],
+                        samples: [
+                            'แก้สมการ 3x − 7 = 2x + 5',
+                            'แก้สมการ 2(x − 3) = 4x + 2',
+                            'สองเท่าของจำนวนหนึ่งบวกกับ 9 เท่ากับ 25 จงหาจำนวนนั้น'
+                        ]
+                    },
+                    {
+                        id: 'j-pythagoras',
+                        title: 'ทฤษฎีบทพีทาโกรัส',
+                        icon: 'fa-draw-polygon',
+                        desc: 'ความสัมพันธ์ของความยาวด้านทั้งสามของรูปสามเหลี่ยมมุมฉาก บทกลับของพีทาโกรัส และการนำไปใช้',
+                        formulas: [
+                            { label: 'ทฤษฎีบทพีทาโกรัส', math: '$$c^2 = a^2 + b^2$$' },
+                            { label: 'การหาด้านประกอบมุมฉาก', math: '$$a = \\sqrt{c^2 - b^2}$$' }
+                        ],
+                        samples: [
+                            'สามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว 6 ซม. และ 8 ซม. ด้านตรงข้ามมุมฉากยาวเท่าไร?',
+                            'บันไดยาว 13 เมตร พาดกำแพงสูง 12 เมตร โคนบันไดอยู่ห่างจากกำแพงกี่เมตร?'
+                        ]
+                    },
+                    {
+                        id: 'j-polynomials',
+                        title: 'พหุนามและการแยกตัวประกอบ',
+                        icon: 'fa-square-root-variable',
+                        desc: 'การบวก ลบ คูณ หารพหุนาม การแยกตัวประกอบพหุนามดีกรีสอง กำลังสองสมบูรณ์ และผลต่างกำลังสอง',
+                        formulas: [
+                            { label: 'กำลังสองสมบูรณ์', math: '$$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$$' },
+                            { label: 'ผลต่างกำลังสอง', math: '$$a^2 - b^2 = (a - b)(a + b)$$' }
+                        ],
+                        samples: [
+                            'แยกตัวประกอบของ x² + 7x + 12',
+                            'แยกตัวประกอบของ 4x² − 25',
+                            'แก้สมการกำลังสอง x² − 5x + 6 = 0'
+                        ]
+                    },
+                    {
+                        id: 'j-ratio',
+                        title: 'อัตราส่วนและร้อยละ',
+                        icon: 'fa-scale-balanced',
+                        desc: 'อัตราส่วนที่เท่ากัน สัดส่วน การประยุกต์ร้อยละในโจทย์ปัญหาดอกเบี้ย ภาษี และมาตราส่วนแผนที่',
+                        formulas: [
+                            { label: 'สัดส่วน (การคูณไขว้)', math: '$$\\frac{a}{b} = \\frac{c}{d} \\iff ad = bc$$' },
+                            { label: 'ดอกเบี้ยคงต้น', math: '$$I = P \\times r \\times t$$' }
+                        ],
+                        samples: [
+                            'ถ้าอัตราส่วน x : 12 = 5 : 4 จงหาค่า x',
+                            'ฝากเงิน 10,000 บาท อัตราดอกเบี้ย 2.5% ต่อปี ครบ 2 ปี ได้ดอกเบี้ยกี่บาท?'
+                        ]
+                    },
+                    {
+                        id: 'j-probability',
+                        title: 'ความน่าจะเป็นเบื้องต้น',
+                        icon: 'fa-dice',
+                        desc: 'การทดลองสุ่ม ปริภูมิตัวอย่าง (Sample Space) เหตุการณ์ และการคำนวณความน่าจะเป็นของเหตุการณ์',
+                        formulas: [
+                            { label: 'สูตรความน่าจะเป็น', math: '$$P(E) = \\frac{n(E)}{n(S)}$$' },
+                            { label: 'ขอบเขตความน่าจะเป็น', math: '$$0 \\le P(E) \\le 1$$' }
+                        ],
+                        samples: [
+                            'ทอดลูกเต๋า 1 ลูก 1 ครั้ง ความน่าจะเป็นที่จะได้แต้มเป็นจำนวนคู่คือเท่าไร?',
+                            'โยนเหรียญ 2 เหรียญพร้อมกัน ความน่าจะเป็นที่จะออกหัวอย่างน้อย 1 เหรียญคือเท่าไร?'
+                        ]
+                    },
+                    {
+                        id: 'j-volume',
+                        title: 'พื้นที่ผิวและปริมาตร',
+                        icon: 'fa-cube',
+                        desc: 'การหาพื้นที่ผิวและปริมาตรของปริซึม ทรงกระบอก พีระมิด กรวย และทรงกลม',
+                        formulas: [
+                            { label: 'ปริมาตรทรงกระบอก', math: '$$V = \\pi r^2 h$$' },
+                            { label: 'ปริมาตรทรงกลม', math: '$$V = \\frac{4}{3}\\pi r^3$$' }
+                        ],
+                        samples: [
+                            'ทรงกระบอกรัศมี 7 ซม. สูง 10 ซม. มีปริมาตรกี่ลูกบาศก์เซนติเมตร?',
+                            'หาพื้นที่ผิวและปริมาตรของลูกบาศก์ที่ยาวด้านละ 5 ซม.'
+                        ]
+                    }
+                ]
+            },
+            senior: {
+                id: 'senior',
+                name: 'มัธยมปลาย (ม.4 - ม.6)',
+                shortName: 'มัธยมปลาย',
+                theme: {
+                    badgeBg: 'bg-indigo-100',
+                    badgeText: 'text-indigo-800',
+                    headerGrad: 'from-indigo-600 to-violet-600',
+                    brandBg: 'bg-indigo-600',
+                    brandText: 'text-indigo-600',
+                    btnBg: 'bg-indigo-600 hover:bg-indigo-700',
+                    activeTab: 'bg-indigo-600 text-white shadow-sm',
+                    topicActive: 'bg-indigo-50 text-indigo-900 border-indigo-300 font-semibold',
+                    iconText: 'text-indigo-500',
+                    botAvatar: 'bg-indigo-100 text-indigo-600'
+                },
+                topics: [
+                    {
+                        id: 's-sets',
+                        title: 'เซตและตรรกศาสตร์',
+                        icon: 'fa-diagram-venn',
+                        desc: 'การดำเนินการของเซต แผนภาพเวนน์-ออยเลอร์ ประพจน์ ตัวเชื่อมตรรกศาสตร์ สัจนิรันดร์ และตัวบ่งปริมาณ',
+                        formulas: [
+                            { label: 'จำนวนสมาชิกของยูเนียน', math: '$$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$$' },
+                            { label: 'สมมูลของท่าแล้ว', math: '$$p \\rightarrow q \\equiv \\sim p \\lor q$$' }
+                        ],
+                        samples: [
+                            'กำหนด n(A) = 20, n(B) = 15 และ n(A ∩ B) = 6 จงหา n(A ∪ B)',
+                            'ตรวจสอบว่า (p ∧ (p → q)) → q เป็นสัจนิรันดร์หรือไม่?'
+                        ]
+                    },
+                    {
+                        id: 's-explog',
+                        title: 'ฟังก์ชันเอกซ์โพเนนเชียลและลอการิทึม',
+                        icon: 'fa-chart-line',
+                        desc: 'เลขยกกำลัง สมการและอสมการเอกซ์โพเนนเชียล สมบัติของลอการิทึม และการแก้สมการลอการิทึม',
+                        formulas: [
+                            { label: 'นิยามลอการิทึม', math: '$$\\log_a y = x \\iff a^x = y \\quad (a > 0, a \\neq 1)$$' },
+                            { label: 'สมบัติผลคูณและผลหาร', math: '$$\\log_a(xy) = \\log_a x + \\log_a y$$' }
+                        ],
+                        samples: [
+                            'แก้สมการลอการิทึม log₂(x − 1) = 3',
+                            'แก้สมการเอกซ์โพเนนเชียล 2^(x+1) = 16'
+                        ]
+                    },
+                    {
+                        id: 's-trig',
+                        title: 'ตรีโกณมิติ',
+                        icon: 'fa-wave-square',
+                        desc: 'วงกลมหนึ่งหน่วย กราฟฟังก์ชันตรีโกณมิติ สูตรมุมบวก-ลบ มุมสองเท่า กฎของไซน์และโคไซน์',
+                        formulas: [
+                            { label: 'สูตรมุมสองเท่า', math: '$$\\sin 2A = 2\\sin A\\cos A, \\quad \\cos 2A = \\cos^2 A - \\sin^2 A$$' },
+                            { label: 'กฎของโคไซน์', math: '$$c^2 = a^2 + b^2 - 2ab\\cos C$$' }
+                        ],
+                        samples: [
+                            'หาค่าของ sin(75°) โดยใช้สูตรมุมบวก',
+                            'แก้สมการตรีโกณมิติ 2sin(x) − 1 = 0 เมื่อ 0° ≤ x ≤ 360°'
+                        ]
+                    },
+                    {
+                        id: 's-matrix',
+                        title: 'เมทริกซ์และดีเทอร์มิแนนต์',
+                        icon: 'fa-table-cells',
+                        desc: 'การบวก คูณเมทริกซ์ ดีเทอร์มิแนนต์ เมทริกซ์ผกผัน (Inverse) และกฎของคราเมอร์ในการแก้ระบบสมการ',
+                        formulas: [
+                            { label: 'ดีเทอร์มิแนนต์ 2×2', math: '$$\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc$$' },
+                            { label: 'เมทริกซ์ผกผัน 2×2', math: '$$A^{-1} = \\frac{1}{ad-bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$$' }
+                        ],
+                        samples: [
+                            'หาดีเทอร์มิแนนต์ของเมทริกซ์ A = [[3, 2], [1, 4]]',
+                            'หาเมทริกซ์ผกผัน A⁻¹ ของ A = [[4, 7], [2, 6]]'
+                        ]
+                    },
+                    {
+                        id: 's-calculus',
+                        title: 'แคลคูลัสเบื้องต้น (ลิมิต อนุพันธ์ อินทิกรัล)',
+                        icon: 'fa-infinity',
+                        desc: 'ลิมิตและความต่อเนื่อง อนุพันธ์ของฟังก์ชัน การประยุกต์หาค่าสูงสุด-ต่ำสุด และปริพันธ์ (อินทิกรัล)',
+                        formulas: [
+                            { label: 'สูตรอนุพันธ์พหุนาม', math: '$$\\frac{d}{dx}(x^n) = nx^{n-1}$$' },
+                            { label: 'สูตรปริพันธ์ไม่จำกัดเขต', math: '$$\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C \\quad (n \\neq -1)$$' }
+                        ],
+                        samples: [
+                            'หาอนุพันธ์ของ f(x) = 3x⁴ − 5x² + 7x − 2',
+                            'หาค่าลิมิต lim (x→2) (x² − 4) / (x − 2)',
+                            'หาปริพันธ์ ∫ (6x² + 4x − 1) dx'
+                        ]
+                    },
+                    {
+                        id: 's-sequences',
+                        title: 'ลำดับและอนุกรม',
+                        icon: 'fa-arrow-up-9-1',
+                        desc: 'ลำดับเลขคณิต ลำดับเรขาคณิต อนุกรมจำกัด อนุกรมอนันต์ และสัญลักษณ์แทนการบวก (Sigma)',
+                        formulas: [
+                            { label: 'พจน์ทั่วไปเลขคณิต / เรขาคณิต', math: '$$a_n = a_1 + (n-1)d, \\quad a_n = a_1 r^{n-1}$$' },
+                            { label: 'อนุกรมเรขาคณิตอนันต์ (|r|<1)', math: '$$S_\\infty = \\frac{a_1}{1 - r}$$' }
+                        ],
+                        samples: [
+                            'หาพจน์ที่ 10 ของลำดับเลขคณิต 2, 5, 8, 11, ...',
+                            'หาผลบวกของอนุกรมเรขาคณิตอนันต์ 1 + 1/2 + 1/4 + 1/8 + ...'
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 1.5 OFFLINE STARTER QUIZ BANK (Works without API Key!)
+        // =========================================================================
+        const OFFLINE_QUIZ_BANK = {
+            primary: [
+                {
+                    difficulty: 'ง่าย',
+                    question: 'จงหาค่าของ $(24 + 16) \\times 3 - 15 \\div 5$',
+                    options: ['$117$', '$120$', '$115$', '$123$'],
+                    correctIndex: 0,
+                    explanation: 'ทำตามลำดับการคำนวณ (วงเล็บ $\\rightarrow$ คูณ/หาร $\\rightarrow$ บวก/ลบ):<br>1. ในวงเล็บ: $24 + 16 = 40$<br>2. คูณและหาร: $40 \\times 3 = 120$ และ $15 \\div 5 = 3$<br>3. ลบกัน: $120 - 3 = 117$'
+                },
+                {
+                    difficulty: 'ปานกลาง',
+                    question: 'ผลบวกของเศษส่วน $\\frac{2}{3} + \\frac{3}{4}$ เท่ากับข้อใด?',
+                    options: ['$\\frac{5}{7}$', '$\\frac{17}{12}$', '$\\frac{15}{12}$', '$\\frac{6}{7}$'],
+                    correctIndex: 1,
+                    explanation: 'ทำตัวส่วนให้เท่ากันโดยหา ค.ร.น. ของ $3$ และ $4$ คือ $12$:<br>$$\\frac{2 \\times 4}{12} + \\frac{3 \\times 3}{12} = \\frac{8 + 9}{12} = \\frac{17}{12}$$'
+                },
+                {
+                    difficulty: 'ปานกลาง',
+                    question: 'เสื้อราคา $450$ บาท ทางร้านลดราคาให้ $20\\%$ ผู้ซื้อต้องจ่ายเงินกี่บาท?',
+                    options: ['$350$ บาท', '$360$ บาท', '$380$ บาท', '$400$ บาท'],
+                    correctIndex: 1,
+                    explanation: 'ส่วนลด $20\\%$ ของ $450$ บาท คือ $\\frac{20}{100} \\times 450 = 90$ บาท<br>ดังนั้นราคาที่ต้องจ่ายคือ $450 - 90 = 360$ บาท'
+                }
+            ],
+            junior: [
+                {
+                    difficulty: 'ง่าย',
+                    question: 'จงแก้สมการ $3x - 7 = 2x + 5$ ค่าของ $x$ คือข้อใด?',
+                    options: ['$x = 2$', '$x = 12$', '$x = -2$', '$x = 10$'],
+                    correctIndex: 1,
+                    explanation: 'ย้ายข้างตัวแปร $x$ มาอยู่ฝั่งซ้าย และตัวเลขไปฝั่งขวา:<br>$$3x - 2x = 5 + 7 \\implies x = 12$$'
+                },
+                {
+                    difficulty: 'ปานกลาง',
+                    question: 'รูปสามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว $6$ ซม. และ $8$ ซม. ด้านตรงข้ามมุมฉากยาวกี่เซนติเมตร?',
+                    options: ['$9$ ซม.', '$10$ ซม.', '$12$ ซม.', '$14$ ซม.'],
+                    correctIndex: 1,
+                    explanation: 'ใช้ทฤษฎีบทพีทาโกรัส $c^2 = a^2 + b^2$:<br>$$c^2 = 6^2 + 8^2 = 36 + 64 = 100 \\implies c = \\sqrt{100} = 10 \\text{ ซม.}$$'
+                },
+                {
+                    difficulty: 'ยาก',
+                    question: 'การแยกตัวประกอบของพหุนาม $x^2 + 7x + 12$ ตรงกับข้อใด?',
+                    options: ['$(x + 2)(x + 6)$', '$(x + 3)(x + 4)$', '$(x - 3)(x - 4)$', '$(x + 1)(x + 12)$'],
+                    correctIndex: 1,
+                    explanation: 'หาจำนวนเต็มสองจำนวนที่คูณกันได้ $12$ และบวกกันได้ $7$ ซึ่งคือ $3$ และ $4$<br>ดังนั้น $x^2 + 7x + 12 = (x + 3)(x + 4)$'
+                }
+            ],
+            senior: [
+                {
+                    difficulty: 'ง่าย',
+                    question: 'กำหนดเมทริกซ์ $A = \\begin{pmatrix} 3 & 2 \\\\ 1 & 4 \\end{pmatrix}$ ค่าของ $\\det(A)$ เท่ากับข้อใด?',
+                    options: ['$10$', '$12$', '$14$', '$8$'],
+                    correctIndex: 0,
+                    explanation: 'ใช้สูตรดีเทอร์มิแนนต์ $2 \\times 2$: $\\det(A) = ad - bc$<br>$$\\det(A) = (3)(4) - (2)(1) = 12 - 2 = 10$$'
+                },
+                {
+                    difficulty: 'ปานกลาง',
+                    question: 'กำหนด $f(x) = 3x^4 - 5x^2 + 7x - 2$ อนุพันธ์ $f\'(x)$ ตรงกับข้อใด?',
+                    options: ['$12x^3 - 10x + 7$', '$12x^3 - 5x + 7$', '$3x^3 - 10x + 7$', '$12x^4 - 10x^2 + 7$'],
+                    correctIndex: 0,
+                    explanation: 'ใช้สูตรอนุพันธ์ $\\frac{d}{dx}(x^n) = nx^{n-1}$ ทีละพจน์:<br>$$f\'(x) = 4(3x^3) - 2(5x) + 7 - 0 = 12x^3 - 10x + 7$$'
+                },
+                {
+                    difficulty: 'ยาก',
+                    question: 'ค่าของลิมิต $\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$ เท่ากับข้อใด?',
+                    options: ['$0$', '$2$', '$4$', 'หาค่าไม่ได้'],
+                    correctIndex: 2,
+                    explanation: 'แยกตัวประกอบตัวเศษด้วยผลต่างกำลังสองแล้วตัดทอน:<br>$$\\lim_{x \\to 2} \\frac{(x-2)(x+2)}{x-2} = \\lim_{x \\to 2} (x + 2) = 2 + 2 = 4$$'
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE & API KEY / SHARE MANAGEMENT
+        // =========================================================================
+        const defaultApiKey = "";
+        const STORAGE_KEY_API = 'mathai_gemini_api_key';
+        const STORAGE_KEY_MODEL = 'mathai_gemini_model';
+
+        let state = {
+            grade: 'junior',
+            topicId: 'j-equations',
+            mainTab: 'tutor',
+            chatHistory: [],
+            uploadedImage: null,
+            isSending: false,
+            quizDifficulty: 'ปานกลาง',
+            currentQuiz: null,
+            quizAnswered: false,
+            offlineQuizIndex: { primary: 0, junior: 0, senior: 0 },
+            stats: { total: 0, correct: 0 }
+        };
+
+        // API Key & Modal Helper Functions
+        function getActiveApiKey() {
+            const savedKey = localStorage.getItem(STORAGE_KEY_API);
+            return (savedKey && savedKey.trim()) ? savedKey.trim() : defaultApiKey;
+        }
+
+        function getActiveModel() {
+            const savedKey = localStorage.getItem(STORAGE_KEY_API);
+            if (savedKey && savedKey.trim()) {
+                return localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.5-flash';
+            }
+            return 'gemini-2.5-flash';
+        }
+
+        function updateApiKeyStatusUI() {
+            const hasUserKey = Boolean(localStorage.getItem(STORAGE_KEY_API)?.trim());
+            const badge = document.getElementById('api-status-badge');
+            const dots = document.querySelectorAll('.api-badge-dot');
+
+            if (badge) {
+                if (hasUserKey) {
+                    badge.textContent = 'พร้อมใช้งาน';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
+                } else {
+                    badge.textContent = 'ยังไม่ใส่ Key';
+                    badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700';
+                }
+            }
+
+            dots.forEach(dot => {
+                dot.className = `api-badge-dot w-2 h-2 rounded-full ${hasUserKey ? 'bg-emerald-500' : 'bg-amber-400'}`;
+            });
+        }
+
+        function openApiModal() {
+            const modal = document.getElementById('api-modal');
+            const keyInput = document.getElementById('api-key-input');
+            const modelSelect = document.getElementById('model-select');
+            const customModelInput = document.getElementById('custom-model-input');
+            const resultBox = document.getElementById('test-result-box');
+
+            const savedKey = localStorage.getItem(STORAGE_KEY_API) || '';
+            const savedModel = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.5-flash';
+
+            keyInput.value = savedKey;
+            keyInput.type = 'password';
+            document.getElementById('toggle-key-btn').innerHTML = '<i class="fa-solid fa-eye"></i>';
+            resultBox.classList.add('hidden');
+
+            if (savedModel === 'gemini-2.5-flash' || savedModel === 'gemini-2.5-pro') {
+                modelSelect.value = savedModel;
+                customModelInput.classList.add('hidden');
+            } else {
+                modelSelect.value = 'custom';
+                customModelInput.value = savedModel;
+                customModelInput.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeApiModal() {
+            const modal = document.getElementById('api-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('api-key-input');
+            const btn = document.getElementById('toggle-key-btn');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+            }
+        }
+
+        // Share Modal Functions
+        function openShareModal() {
+            const modal = document.getElementById('share-modal');
+            const urlInput = document.getElementById('share-url-input');
+            const hintEl = document.getElementById('share-url-hint');
+            const currentUrl = window.location.href;
+
+            urlInput.value = currentUrl;
+            if (currentUrl.startsWith('http://') || currentUrl.startsWith('https://')) {
+                hintEl.textContent = 'คุณสามารถคัดลอกลิงก์ด้านบนส่งให้นักเรียนหรือเพื่อนเปิดใช้งานได้ทันที';
+            } else {
+                hintEl.textContent = 'ขณะนี้เปิดจากไฟล์ในเครื่อง (Local) — ทำตามขั้นตอนด้านล่างเพื่อนำขึ้นออนไลน์ฟรีได้เลยครับ';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeShareModal() {
+            const modal = document.getElementById('share-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyShareUrl() {
+            const urlInput = document.getElementById('share-url-input');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกลิงก์เรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                showToast('กรุณากด Ctrl+C เพื่อคัดลอกลิงก์', 'info');
+            }
+        }
+
+        function handleModelSelectChange() {
+            const select = document.getElementById('model-select');
+            const customInput = document.getElementById('custom-model-input');
+            if (select.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function getSelectedModelFromModal() {
+            const select = document.getElementById('model-select');
+            if (select.value === 'custom') {
+                return document.getElementById('custom-model-input').value.trim() || 'gemini-2.5-flash';
+            }
+            return select.value;
+        }
+
+        function saveApiKeySettings() {
+            const key = document.getElementById('api-key-input').value.trim();
+            const model = getSelectedModelFromModal();
+
+            if (key) {
+                localStorage.setItem(STORAGE_KEY_API, key);
+                localStorage.setItem(STORAGE_KEY_MODEL, model);
+                showToast('บันทึก API Key เรียบร้อยแล้ว!', 'success');
+            } else {
+                localStorage.removeItem(STORAGE_KEY_API);
+                showToast('ล้าง API Key แล้ว (ใช้ค่าเริ่มต้น)', 'info');
+            }
+            updateApiKeyStatusUI();
+            closeApiModal();
+        }
+
+        function clearApiKeySettings() {
+            localStorage.removeItem(STORAGE_KEY_API);
+            localStorage.removeItem(STORAGE_KEY_MODEL);
+            document.getElementById('api-key-input').value = '';
+            document.getElementById('model-select').value = 'gemini-2.5-flash';
+            document.getElementById('custom-model-input').classList.add('hidden');
+            document.getElementById('test-result-box').classList.add('hidden');
+            updateApiKeyStatusUI();
+            showToast('ลบ API Key ออกจากเบราว์เซอร์แล้ว', 'info');
+        }
+
+        async function testApiConnection() {
+            const key = document.getElementById('api-key-input').value.trim() || defaultApiKey;
+            const model = key ? getSelectedModelFromModal() : 'gemini-3-flash-preview';
+            const btn = document.getElementById('test-conn-btn');
+            const resultBox = document.getElementById('test-result-box');
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังทดสอบ...';
+            resultBox.classList.add('hidden');
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ role: 'user', parts: [{ text: 'ตอบสั้นๆ ว่า OK' }] }]
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+
+                resultBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-700', 'bg-rose-50', 'border-rose-200', 'text-rose-700');
+                if (res.ok && data?.candidates?.[0]) {
+                    resultBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+                    resultBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> เชื่อมต่อสำเร็จ! โมเดล <strong>${model}</strong> พร้อมใช้งาน`;
+                } else {
+                    const errMsg = data?.error?.message || `HTTP ${res.status}`;
+                    resultBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+                    resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> เชื่อมต่อไม่สำเร็จ: ${escapeHtml(errMsg)}`;
+                }
+            } catch (err) {
+                resultBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+                resultBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-700');
+                resultBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i> เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่าย`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plug-circle-check"></i> ทดสอบการเชื่อมต่อ';
+            }
+        }
+
+        // =========================================================================
+        // 3. MARKDOWN + KATEX SAFE RENDERER (with auto-render support)
+        // =========================================================================
+        function triggerAutoRender(element) {
+            if (element && typeof window.renderMathInElement === 'function') {
+                try {
+                    window.renderMathInElement(element, {
+                        delimiters: [
+                            { left: '$$', right: '$$', display: true },
+                            { left: '$', right: '$', display: false },
+                            { left: '\\(', right: '\\)', display: false },
+                            { left: '\\[', right: '\\]', display: true }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function renderMathMarkdown(rawText) {
+            if (!rawText) return '';
+            const mathBlocks = [];
+
+            let text = rawText.replace(/\$\$([\s\S]*?)\$\$/g, (match, tex) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push({ tex: tex.trim(), display: true });
+                return `@@MATH_BLOCK_${idx}@@`;
+            });
+            text = text.replace(/\\\[([\s\S]*?)\\\]/g, (match, tex) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push({ tex: tex.trim(), display: true });
+                return `@@MATH_BLOCK_${idx}@@`;
+            });
+            text = text.replace(/\$([^\$\n]+?)\$/g, (match, tex) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push({ tex: tex.trim(), display: false });
+                return `@@MATH_BLOCK_${idx}@@`;
+            });
+            text = text.replace(/\\\(([\s\S]*?)\\\)/g, (match, tex) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push({ tex: tex.trim(), display: false });
+                return `@@MATH_BLOCK_${idx}@@`;
+            });
+
+            let html = marked.parse(text, { breaks: true });
+
+            html = html.replace(/@@MATH_BLOCK_(\d+)@@/g, (match, idxStr) => {
+                const block = mathBlocks[parseInt(idxStr, 10)];
+                if (!block) return match;
+                try {
+                    if (window.katex) {
+                        return katex.renderToString(block.tex, {
+                            displayMode: block.display,
+                            throwOnError: false,
+                            strict: false
+                        });
+                    }
+                    return block.display ? `$$${block.tex}$$` : `$${block.tex}$`;
+                } catch (e) {
+                    return `<code>${block.tex}</code>`;
+                }
+            });
+
+            return html;
+        }
+
+        // =========================================================================
+        // 4. GEMINI API HELPER WITH SMART AUTH ERROR DETECTION
+        // =========================================================================
+        async function callGeminiAPI(payload, maxRetries = 3) {
+            const activeApiKey = getActiveApiKey();
+            const activeModel = getActiveModel();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${activeApiKey}`;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        // Auth / Missing Key errors (400, 401, 403) - do not retry, prompt user for key
+                        if (response.status === 400 || response.status === 401 || response.status === 403) {
+                            const errData = await response.json().catch(() => ({}));
+                            const err = new Error(errData?.error?.message || `HTTP ${response.status}`);
+                            err.isAuthError = true;
+                            err.status = response.status;
+                            throw err;
+                        }
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP Error ${response.status}`);
+                    }
+
+                    return await response.json();
+                } catch (err) {
+                    if (err.isAuthError || attempt === maxRetries) {
+                        throw err;
+                    }
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // =========================================================================
+        // 5. UI NAVIGATION & THEME RENDERING
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-800 text-white',
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function switchMainTab(tab) {
+            state.mainTab = tab;
+            const tutorView = document.getElementById('view-tutor');
+            const quizView = document.getElementById('view-quiz');
+
+            if (tab === 'tutor') {
+                tutorView.classList.remove('hidden');
+                tutorView.classList.add('flex');
+                quizView.classList.add('hidden');
+                quizView.classList.remove('flex');
+            } else {
+                quizView.classList.remove('hidden');
+                quizView.classList.add('flex');
+                tutorView.classList.add('hidden');
+                tutorView.classList.remove('flex');
+            }
+
+            ['desk', 'mob'].forEach(prefix => {
+                const tBtn = document.getElementById(`${prefix}-tab-tutor`);
+                const qBtn = document.getElementById(`${prefix}-tab-quiz`);
+                if (tab === 'tutor') {
+                    tBtn.className = tBtn.className.replace(/text-slate-600|hover:text-slate-900/g, '') + ' bg-white text-slate-900 shadow-sm';
+                    qBtn.className = qBtn.className.replace(/bg-white|text-slate-900|shadow-sm/g, '') + ' text-slate-600';
+                } else {
+                    qBtn.className = qBtn.className.replace(/text-slate-600|hover:text-slate-900/g, '') + ' bg-white text-slate-900 shadow-sm';
+                    tBtn.className = tBtn.className.replace(/bg-white|text-slate-900|shadow-sm/g, '') + ' text-slate-600';
+                }
+            });
+        }
+
+        function selectGrade(gradeKey) {
+            state.grade = gradeKey;
+            const gradeData = CURRICULUM[gradeKey];
+            state.topicId = gradeData.topics[0].id;
+
+            // Update Grade Buttons
+            ['primary', 'junior', 'senior'].forEach(k => {
+                const btn = document.getElementById(`grade-btn-${k}`);
+                if (k === gradeKey) {
+                    btn.className = `grade-btn flex-1 lg:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${CURRICULUM[k].theme.activeTab}`;
+                } else {
+                    btn.className = `grade-btn flex-1 lg:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/60`;
+                }
+            });
+
+            // Apply Dynamic Accent Theme
+            document.getElementById('brand-icon').className = `w-10 h-10 rounded-xl ${gradeData.theme.brandBg} text-white flex items-center justify-center shadow-md transition-colors duration-300`;
+            document.getElementById('brand-accent-text').className = `${gradeData.theme.brandText} transition-colors`;
+            document.getElementById('sidebar-icon').className = `fa-solid fa-layer-group ${gradeData.theme.iconText}`;
+            document.getElementById('chat-bot-avatar').className = `w-8 h-8 rounded-full ${gradeData.theme.botAvatar} flex items-center justify-center`;
+            document.getElementById('send-btn').className = `px-5 py-3 rounded-xl ${gradeData.theme.btnBg} text-white font-medium text-sm shadow-sm transition-all flex items-center gap-2 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed`;
+            document.getElementById('generate-quiz-btn').className = `px-5 py-2.5 rounded-xl ${gradeData.theme.btnBg} text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50`;
+
+            const sidebarBadge = document.getElementById('sidebar-grade-badge');
+            sidebarBadge.textContent = gradeData.shortName;
+            sidebarBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${gradeData.theme.badgeBg} ${gradeData.theme.badgeText}`;
+
+            const quizGradeBadge = document.getElementById('quiz-grade-badge');
+            quizGradeBadge.textContent = gradeData.name;
+            quizGradeBadge.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${gradeData.theme.badgeBg} ${gradeData.theme.badgeText}`;
+
+            renderTopicsList();
+            selectTopic(state.topicId);
+        }
+
+        function renderTopicsList() {
+            const gradeData = CURRICULUM[state.grade];
+            const listEl = document.getElementById('topics-list');
+            listEl.innerHTML = '';
+
+            gradeData.topics.forEach(topic => {
+                const isActive = topic.id === state.topicId;
+                const btn = document.createElement('button');
+                btn.onclick = () => selectTopic(topic.id);
+                btn.className = `w-auto lg:w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-2.5 whitespace-nowrap lg:whitespace-normal shrink-0 ${
+                    isActive
+                        ? gradeData.theme.topicActive
+                        : 'bg-white border-transparent hover:bg-slate-50 text-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <i class="fa-solid ${topic.icon} w-4 text-center opacity-80"></i>
+                    <span class="leading-snug">${topic.title}</span>
+                `;
+                listEl.appendChild(btn);
+            });
+        }
+
+        function selectTopic(topicId) {
+            state.topicId = topicId;
+            const gradeData = CURRICULUM[state.grade];
+            const topic = gradeData.topics.find(t => t.id === topicId) || gradeData.topics[0];
+
+            renderTopicsList();
+
+            document.getElementById('summary-header-bar').className = `px-5 py-4 bg-gradient-to-r ${gradeData.theme.headerGrad} text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all`;
+            document.getElementById('summary-grade-label').textContent = gradeData.name;
+            document.getElementById('summary-topic-title').textContent = topic.title;
+            document.getElementById('summary-topic-desc').textContent = topic.desc;
+            document.getElementById('quiz-topic-badge').textContent = topic.title;
+
+            const formulasEl = document.getElementById('summary-formulas');
+            formulasEl.innerHTML = topic.formulas.map(f => `
+                <div class="bg-white rounded-xl p-3 border border-slate-200/70 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 mb-1">${f.label}</div>
+                    <div class="text-slate-900 overflow-x-auto">${renderMathMarkdown(f.math)}</div>
+                </div>
+            `).join('');
+            triggerAutoRender(formulasEl);
+            const samplesEl = document.getElementById('sample-problems');
+            samplesEl.innerHTML = topic.samples.map(sample => `
+                <button type="button" onclick="useSampleProblem('${sample.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-slate-400 hover:text-slate-900 text-xs text-slate-600 transition-colors whitespace-nowrap shadow-xs">
+                    ${sample}
+                </button>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 6. AI CHAT TUTOR LOGIC
+        // =========================================================================
+        function initWelcomeMessage() {
+            const chatEl = document.getElementById('chat-messages');
+            chatEl.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        <i class="fa-solid fa-robot text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[90%]">
+                        <div class="prose-math text-sm text-slate-700">
+                            สวัสดีครับ! ผมคือ <strong>MathAI ติวเตอร์คณิตอัจฉริยะ</strong> 👋<br>
+                            พิมพ์โจทย์คณิตศาสตร์ กดปุ่มสัญลักษณ์ด้านล่าง หรือ <strong>อัปโหลดรูปภาพโจทย์</strong> ให้ผมช่วยอธิบายได้เลยครับ<br>
+                            <span class="text-xs text-slate-500">(หากเปิดใช้งานผ่าน GitHub Pages อย่าลืมกดปุ่ม <strong>⚙️ ตั้งค่า API Key</strong> ด้านบนก่อนนะครับ)</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function insertSymbol(sym) {
+            const input = document.getElementById('chat-input');
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const text = input.value;
+            input.value = text.substring(0, start) + sym + text.substring(end);
+            input.focus();
+            input.selectionStart = input.selectionEnd = start + sym.length;
+        }
+
+        function useSampleProblem(text) {
+            const input = document.getElementById('chat-input');
+            input.value = text;
+            input.focus();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                const base64 = dataUrl.split(',')[1];
+                state.uploadedImage = { base64, mimeType: file.type, dataUrl };
+                document.getElementById('image-preview').src = dataUrl;
+                document.getElementById('image-preview-container').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeUploadedImage() {
+            state.uploadedImage = null;
+            document.getElementById('image-upload').value = '';
+            document.getElementById('image-preview-container').classList.add('hidden');
+        }
+
+        function clearChat() {
+            state.chatHistory = [];
+            removeUploadedImage();
+            initWelcomeMessage();
+            showToast('ล้างประวัติการสนทนาแล้ว', 'info');
+        }
+
+        function askAIExplainTopic() {
+            const gradeData = CURRICULUM[state.grade];
+            const topic = gradeData.topics.find(t => t.id === state.topicId);
+            if (!topic) return;
+            switchMainTab('tutor');
+            const prompt = `ช่วยอธิบายเนื้อหาเรื่อง "${topic.title}" สำหรับระดับชั้น${gradeData.name} แบบละเอียด เข้าใจง่าย พร้อมสรุปสูตรสำคัญและยกตัวอย่างโจทย์ประกอบ 1 ข้อครับ`;
+            document.getElementById('chat-input').value = prompt;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function appendMessageToUI(role, text, imageUrl = null) {
+            const chatEl = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+
+            if (role === 'user') {
+                wrapper.className = 'flex items-start justify-end gap-3';
+                wrapper.innerHTML = `
+                    <div class="bg-slate-800 text-white rounded-2xl rounded-tr-none p-4 shadow-sm max-w-[85%]">
+                        ${imageUrl ? `<img src="${imageUrl}" alt="รูปโจทย์" class="max-h-48 rounded-xl mb-2 border border-white/20">` : ''}
+                        <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(text)}</div>
+                    </div>
+                `;
+            } else {
+                wrapper.className = 'flex items-start gap-3';
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                        <i class="fa-solid fa-robot text-xs"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[92%] overflow-x-auto">
+                        <div class="prose-math text-sm text-slate-800">${renderMathMarkdown(text)}</div>
+                    </div>
+                `;
+            }
+
+            chatEl.appendChild(wrapper);
+            triggerAutoRender(wrapper);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function appendApiKeyErrorToChat() {
+            const chatEl = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3';
+            wrapper.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <i class="fa-solid fa-key text-xs"></i>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl rounded-tl-none p-4 shadow-sm max-w-[90%]">
+                    <h4 class="text-sm font-bold text-amber-900 mb-1">ยังไม่สามารถเชื่อมต่อ AI ได้ (ต้องใช้ API Key)</h4>
+                    <p class="text-xs text-amber-800 leading-relaxed mb-3">
+                        หากคุณกำลังเปิดใช้งานบน GitHub Pages หรือโฮสต์ภายนอก กรุณาใส่ <strong>Gemini API Key ฟรี</strong> ของคุณก่อนนะครับ (Key จะถูกเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น)
+                    </p>
+                    <button onclick="openApiModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-all inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-gear"></i> เปิดหน้าตั้งค่า API Key
+                    </button>
+                </div>
+            `;
+            chatEl.appendChild(wrapper);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const chatEl = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.id = 'typing-indicator';
+            div.className = 'flex items-start gap-3';
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-robot text-xs"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3.5 shadow-sm flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-slate-400 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-500 typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-600 typing-dot"></span>
+                </div>
+            `;
+            chatEl.appendChild(div);
+            chatEl.scrollTop = chatEl.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            if (state.isSending) return;
+
+            const inputEl = document.getElementById('chat-input');
+            const userText = inputEl.value.trim();
+            const imageObj = state.uploadedImage;
+
+            if (!userText && !imageObj) {
+                showToast('กรุณาพิมพ์โจทย์หรืออัปโหลดรูปภาพก่อนส่ง', 'info');
+                return;
+            }
+
+            const displayPrompt = userText || 'ช่วยอ่านโจทย์จากรูปภาพนี้และอธิบายวิธีทำให้หน่อยครับ';
+
+            state.isSending = true;
+            document.getElementById('send-btn').disabled = true;
+            inputEl.value = '';
+            removeUploadedImage();
+
+            appendMessageToUI('user', displayPrompt, imageObj ? imageObj.dataUrl : null);
+            appendTypingIndicator();
+
+            const userParts = [{ text: displayPrompt }];
+            if (imageObj) {
+                userParts.push({
+                    inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 }
+                });
+            }
+
+            state.chatHistory.push({ role: 'user', parts: userParts });
+
+            const gradeData = CURRICULUM[state.grade];
+            const topic = gradeData.topics.find(t => t.id === state.topicId);
+            const mode = document.getElementById('teaching-mode').value;
+
+            let modeInstruction = '';
+            if (mode === 'step-by-step') {
+                modeInstruction = 'อธิบายและเฉลยอย่างละเอียดทีละขั้นตอน (Step-by-step) แสดงวิธีทำชัดเจนจนได้คำตอบสุดท้าย';
+            } else if (mode === 'easy') {
+                modeInstruction = 'อธิบายด้วยภาษาที่เข้าใจง่าย เป็นกันเอง เปรียบเทียบให้เห็นภาพ และยกตัวอย่างประกอบเพิ่มเติม';
+            } else if (mode === 'hint') {
+                modeInstruction = 'โหมดใบ้ทีละนิด (Hint): ห้ามเฉลยคำตอบสุดท้ายทันที! ให้บอกแนวคิด สูตรที่ต้องใช้ หรือใบ้ขั้นตอนแรก เพื่อกระตุ้นให้นักเรียนลองคิดและตอบกลับมาก่อน';
+            }
+
+            const systemPrompt = `คุณคือ "MathAI" ติวเตอร์วิชาคณิตศาสตร์ภาษาไทยที่ใจดี เก่ง และอธิบายเข้าใจง่าย
+บริบทปัจจุบันของผู้เรียน:
+- ระดับชั้น: ${gradeData.name} (กรุณาปรับระดับภาษาและวิธีคิดให้เหมาะสมกับนักเรียนระดับชั้นนี้)
+- หัวข้อที่กำลังดูอยู่: ${topic ? topic.title : 'คณิตศาสตร์ทั่วไป'}
+- โหมดการสอนที่เลือก: ${modeInstruction}
+
+กฎการจัดรูปแบบสมการคณิตศาสตร์:
+- ใช้ LaTeX สำหรับสมการและสัญลักษณ์คณิตศาสตร์ทั้งหมด โดยใช้ $...$ สำหรับสมการในบรรทัด และ $$...$$ สำหรับสมการแยกบรรทัด
+- จัดรูปแบบคำตอบด้วย Markdown ให้อ่านง่าย สะอาดตา`;
+
+            try {
+                const payload = {
+                    contents: state.chatHistory,
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const result = await callGeminiAPI(payload);
+                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                removeTypingIndicator();
+
+                if (replyText) {
+                    state.chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+                    appendMessageToUI('model', replyText);
+                } else {
+                    appendMessageToUI('model', 'ขออภัยครับ ไม่สามารถสร้างคำตอบได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง');
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                state.chatHistory.pop();
+                if (error.isAuthError) {
+                    appendApiKeyErrorToChat();
+                } else {
+                    showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ AI กรุณาลองใหม่', 'error');
+                    appendMessageToUI('model', '⚠️ เกิดข้อผิดพลาดในการเชื่อมต่อกับ AI ติวเตอร์ กรุณาลองส่งคำถามใหม่อีกครั้งครับ');
+                }
+            } finally {
+                state.isSending = false;
+                document.getElementById('send-btn').disabled = false;
+                inputEl.focus();
+            }
+        }
+
+        document.getElementById('chat-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatSubmit(new Event('submit'));
+            }
+        });
+
+        // =========================================================================
+        // 7. AI PRACTICE QUIZ GENERATOR LOGIC
+        // =========================================================================
+        function setDifficulty(level) {
+            state.quizDifficulty = level;
+            ['ง่าย', 'ปานกลาง', 'ยาก'].forEach(lvl => {
+                const btn = document.getElementById(`diff-${lvl}`);
+                if (lvl === level) {
+                    const activeColor = lvl === 'ง่าย' ? 'text-emerald-700' : lvl === 'ปานกลาง' ? 'text-amber-700' : 'text-rose-700';
+                    btn.className = `diff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white ${activeColor} shadow-sm`;
+                } else {
+                    btn.className = 'diff-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+                }
+            });
+        }
+
+        function startQuizFromTopic() {
+            switchMainTab('quiz');
+            if (getActiveApiKey()) {
+                generateAIQuiz();
+            } else {
+                loadOfflineQuiz();
+            }
+        }
+
+        function loadOfflineQuiz() {
+            const bank = OFFLINE_QUIZ_BANK[state.grade] || OFFLINE_QUIZ_BANK.junior;
+            const idx = state.offlineQuizIndex[state.grade] % bank.length;
+            state.offlineQuizIndex[state.grade] = idx + 1;
+
+            const q = bank[idx];
+            state.currentQuiz = q;
+            state.quizAnswered = false;
+            renderQuizQuestion(q, 'คลังออฟไลน์');
+        }
+
+        async function generateAIQuiz() {
+            const gradeData = CURRICULUM[state.grade];
+            const topic = gradeData.topics.find(t => t.id === state.topicId);
+
+            document.getElementById('quiz-empty-state').classList.add('hidden');
+            document.getElementById('quiz-error-state').classList.add('hidden');
+            document.getElementById('quiz-active-state').classList.add('hidden');
+            document.getElementById('quiz-active-state').classList.remove('flex');
+            document.getElementById('quiz-loading-state').classList.remove('hidden');
+            document.getElementById('generate-quiz-btn').disabled = true;
+
+            const prompt = `สร้างโจทย์คณิตศาสตร์แบบปรนัย 4 ตัวเลือก จำนวน 1 ข้อ เป็นภาษาไทย
+ระดับชั้น: ${gradeData.name}
+หัวข้อ: ${topic.title}
+ระดับความยาก: ${state.quizDifficulty}
+ข้อกำหนด:
+1. ใช้ LaTeX ($...$ หรือ $$...$$) สำหรับสมการและตัวเลขเศษส่วน/เลขยกกำลังให้สวยงาม
+2. ตัวเลือกทั้ง 4 ข้อต้องชัดเจน มีคำตอบที่ถูกต้องเพียง 1 ข้อ
+3. คำอธิบายเฉลยต้องแสดงวิธีทำทีละขั้นตอนอย่างเข้าใจง่ายเหมาะสมกับระดับชั้น`;
+
+            const payload = {
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            question: { type: "STRING" },
+                            options: { type: "ARRAY", items: { type: "STRING" } },
+                            correctIndex: { type: "INTEGER" },
+                            explanation: { type: "STRING" }
+                        },
+                        required: ["question", "options", "correctIndex", "explanation"]
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(payload);
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('Empty response');
+
+                // Clean JSON fallback in case model wraps in markdown fences
+                const cleanJson = rawJson.replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\x60{3}\s*$/, '').trim();
+                const quizData = JSON.parse(cleanJson);
+
+                state.currentQuiz = quizData;
+                state.quizAnswered = false;
+                renderQuizQuestion(quizData, 'สร้างโดย AI');
+            } catch (error) {
+                document.getElementById('quiz-loading-state').classList.add('hidden');
+                if (error.isAuthError) {
+                    document.getElementById('quiz-error-msg').textContent = 'กรุณาใส่ Gemini API Key ฟรีของคุณเพื่อสร้างโจทย์ด้วย AI หรือเลือกทำโจทย์จากคลังออฟไลน์ได้เลยทันที';
+                    document.getElementById('quiz-error-state').classList.remove('hidden');
+                } else {
+                    document.getElementById('quiz-empty-state').classList.remove('hidden');
+                    showToast('ไม่สามารถสร้างโจทย์ได้ในขณะนี้ กรุณาลองใหม่หรือทำโจทย์ออฟไลน์', 'error');
+                }
+            } finally {
+                document.getElementById('generate-quiz-btn').disabled = false;
+            }
+        }
+
+        function renderQuizQuestion(quizData, sourceLabel = 'สร้างโดย AI') {
+            document.getElementById('quiz-empty-state').classList.add('hidden');
+            document.getElementById('quiz-error-state').classList.add('hidden');
+            document.getElementById('quiz-loading-state').classList.add('hidden');
+            const activeEl = document.getElementById('quiz-active-state');
+            activeEl.classList.remove('hidden');
+            activeEl.classList.add('flex');
+
+            const diffLabel = quizData.difficulty || state.quizDifficulty;
+            const diffColors = {
+                'ง่าย': 'bg-emerald-100 text-emerald-800',
+                'ปานกลาง': 'bg-amber-100 text-amber-800',
+                'ยาก': 'bg-rose-100 text-rose-800'
+            };
+            const tagEl = document.getElementById('quiz-q-tag');
+            tagEl.textContent = `ระดับความยาก: ${diffLabel}`;
+            tagEl.className = `text-xs font-semibold px-3 py-1 rounded-full ${diffColors[diffLabel] || diffColors['ปานกลาง']}`;
+
+            const sourceEl = document.getElementById('quiz-source-tag');
+            if (sourceEl) {
+                sourceEl.textContent = sourceLabel;
+                sourceEl.className = sourceLabel === 'สร้างโดย AI'
+                    ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700'
+                    : 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+            }
+
+            const qTextEl = document.getElementById('quiz-question-text');
+            qTextEl.innerHTML = renderMathMarkdown(quizData.question);
+            triggerAutoRender(qTextEl);
+
+            const optionsEl = document.getElementById('quiz-options');
+            const labels = ['ก', 'ข', 'ค', 'ง'];
+            optionsEl.innerHTML = '';
+
+            quizData.options.slice(0, 4).forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `quiz-opt-${idx}`;
+                btn.onclick = () => selectQuizOption(idx);
+                btn.className = 'text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition-all flex items-start gap-3 bg-white';
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${labels[idx]}</span>
+                    <div class="prose-math text-sm text-slate-800 flex-1">${renderMathMarkdown(optText)}</div>
+                `;
+                optionsEl.appendChild(btn);
+            });
+            triggerAutoRender(optionsEl);
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (state.quizAnswered || !state.currentQuiz) return;
+            state.quizAnswered = true;
+
+            const correctIdx = state.currentQuiz.correctIndex;
+            const isCorrect = selectedIdx === correctIdx;
+
+            state.stats.total += 1;
+            if (isCorrect) state.stats.correct += 1;
+            updateStatsUI();
+
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`quiz-opt-${i}`);
+                if (!btn) continue;
+                btn.disabled = true;
+                btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
+
+                if (i === correctIdx) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else if (i === selectedIdx && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                } else {
+                    btn.classList.add('opacity-60');
+                }
+            }
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const headerEl = document.getElementById('quiz-feedback-header');
+            const expEl = document.getElementById('quiz-explanation');
+
+            feedbackEl.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+            if (isCorrect) {
+                feedbackEl.classList.add('bg-emerald-50', 'border-emerald-200');
+                headerEl.className = 'flex items-center gap-2 font-bold text-base mb-2 text-emerald-700';
+                headerEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> ยอดเยี่ยม! คุณตอบถูกต้อง';
+            } else {
+                feedbackEl.classList.add('bg-rose-50', 'border-rose-200');
+                headerEl.className = 'flex items-center gap-2 font-bold text-base mb-2 text-rose-700';
+                headerEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ยังไม่ถูกนะครับ ลองดูเฉลยละเอียดด้านล่าง';
+            }
+
+            expEl.innerHTML = renderMathMarkdown(state.currentQuiz.explanation);
+            triggerAutoRender(expEl);
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-total').textContent = state.stats.total;
+            document.getElementById('stat-correct').textContent = state.stats.correct;
+            const acc = state.stats.total > 0 ? Math.round((state.stats.correct / state.stats.total) * 100) : 0;
+            document.getElementById('stat-accuracy').textContent = `${acc}%`;
+        }
+
+        // =========================================================================
+        // 8. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const initApp = () => {
+                updateApiKeyStatusUI();
+                selectGrade('junior');
+                initWelcomeMessage();
+                setDifficulty('ปานกลาง');
+            };
+            if (window.katex) {
+                initApp();
+            } else {
+                window.addEventListener('load', initApp);
+            }
+        });
+    </script>
+</body>
+</html>
